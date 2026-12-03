@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Entornos virtuales y variables locales
+.venv/
+venv/
+.env
+
+# Base de datos SQLite generada en ejecución
+data/*.db
+data/*.db-journal
+*.sqlite3
+
+# IDEs
+.vscode/
+.idea/
