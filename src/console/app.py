@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import os
 from dotenv import load_dotenv
 
-from src.container import ContenedorServicios, construir_contenedor_sqlite
+from src.container import ContenedorServicios, construir_contenedor_desde_env
 from src.domain.exceptions import DominioError
 
 
@@ -117,8 +116,7 @@ def ejecutar_consola(contenedor: ContenedorServicios) -> None:
 
 def main() -> None:
     load_dotenv()
-    db_path = os.getenv("DB_PATH", "data/academico.db")
-    contenedor = construir_contenedor_sqlite(db_path=db_path, inicializar=True)
+    contenedor = construir_contenedor_desde_env(inicializar=True)
     ejecutar_consola(contenedor)
 
 

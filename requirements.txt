@@ -1,3 +1,4 @@
-# Sistema de Gestión Académica - Configuración sin frameworks externos
-# Utiliza biblioteca estándar de Python (sqlite3, http.server, unittest, json)
+# Sistema de Gestión Académica - Sin frameworks automáticos de API REST
+psycopg==3.3.9
+psycopg-binary==3.3.9
 python-dotenv==1.2.4

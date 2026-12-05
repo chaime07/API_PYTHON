@@ -4,7 +4,6 @@ import io
 import json
 import tempfile
 import unittest
-from email.message import Message
 from pathlib import Path
 from typing import Any
 
@@ -57,6 +56,12 @@ class TestAPIRest(unittest.TestCase):
         status_line = head.splitlines()[0]
         status_code = int(status_line.split(" ")[1])
         return status_code, json.loads(resp_body)
+
+    def test_raiz_retorna_info_api_json(self) -> None:
+        status, data = self._request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["nombre"], "API REST Gestión Académica")
+        self.assertIn("/api/health", data["endpoints"])
 
     def test_health_y_flujo_endpoints_completo(self) -> None:
         status, health = self._request("GET", "/api/health")

@@ -38,8 +38,8 @@ A partir del MER se derivan 7 tablas relacionales (implementadas en [schema.sql]
 
 ---
 
-## 3. Selección y justificación del gestor de base de datos: SQLite 3
-Se selecciona **SQLite 3** como gestor de base de datos relacional para esta fase por las siguientes razones técnicas:
-1. **Integrado en Python**: Forma parte de la biblioteca estándar (`sqlite3`), eliminando fricción de despliegue y dependencias de servidores externos para ejecutar y evaluar el sistema inmediatamente.
-2. **Motor relacional completo y ACID**: Soporta transacciones atómicas, claves primarias, claves foráneas (`PRAGMA foreign_keys = ON`), restricciones `UNIQUE`, `CHECK`, `NOT NULL` e índices.
-3. **Alineación con la migración progresiva**: Es el paso natural desde persistencia en memoria hacia un motor cliente-servidor (PostgreSQL/MySQL) gracias al patrón **Repositorio (DIP)**, que permite cambiar el adaptador SQLite por un adaptador PostgreSQL sin alterar la lógica de negocio.
+## 3. Selección y justificación del gestor de base de datos: PostgreSQL (con respaldo SQLite 3)
+Se selecciona **PostgreSQL** como gestor de base de datos relacional principal por las siguientes razones técnicas:
+1. **Robustez empresarial y cumplimiento ACID**: Soporta concurrencia multiusuario (MVCC), transacciones atómicas, claves foráneas estrictas, restricciones `UNIQUE`, `CHECK`, tipos nativos (`SERIAL`, `NUMERIC`, `DATE`, `TIMESTAMP`, `BOOLEAN`) e índices avanzados.
+2. **Preparado para entorno Web y API REST**: Permite múltiples conexiones simultáneas desde clientes web, servicios y herramientas administrativas (`pgAdmin`, `psql`).
+3. **Alineación con la migración progresiva (DIP)**: Gracias al patrón Repositorio (`I*Repositorio`), el sistema opera sobre PostgreSQL en producción (`sql/schema_postgres.sql`, `postgres_repositories.py`) y mantiene SQLite 3 como adaptador intercambiable para pruebas aisladas sin servidor.

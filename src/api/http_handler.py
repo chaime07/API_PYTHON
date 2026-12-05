@@ -19,10 +19,29 @@ from src.domain.exceptions import (
 def construir_router(contenedor: ContenedorServicios) -> Router:
     router = Router()
 
+    def root(_ctx: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        return 200, {
+            "nombre": "API REST Gestión Académica",
+            "motor_bd": contenedor.motor,
+            "endpoints": [
+                "/api/health",
+                "/api/modalidades",
+                "/api/profesores",
+                "/api/aprendices",
+                "/api/cursos",
+                "/api/inscripciones",
+                "/api/calificaciones",
+                "/api/rendimiento/inscripciones/{id}",
+                "/api/rendimiento/aprendices/{id}",
+                "/api/rendimiento/cursos/{id}",
+            ],
+        }
+
     def health(_ctx: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         return 200, {
             "status": "ok",
-            "mensaje": "API REST Gestión Académica (Python puro + SQLite) funcionando",
+            "motor_bd": contenedor.motor,
+            "mensaje": f"API REST Gestión Académica (Python puro + {contenedor.motor.upper()}) funcionando",
         }
 
     # --- Modalidades ---
@@ -184,6 +203,7 @@ def construir_router(contenedor: ContenedorServicios) -> Router:
         return 200, contenedor.rendimiento_service.informe_curso(curso_id)
 
     # Registro de rutas
+    router.agregar("GET", "/", root)
     router.agregar("GET", "/api/health", health)
 
     router.agregar("GET", "/api/modalidades", listar_modalidades)
