@@ -1,4 +1,4 @@
-# Sistema de Gestión Académica (`sistema-gestion-academica`)
+# API_PYTHON
 
 Migración progresiva de un aplicativo de consola en Python con persistencia temporal hacia una arquitectura desacoplada basada en **POO**, principios **SOLID**, base de datos relacional (**PostgreSQL** / **SQLite 3**) y **API REST en Python puro** (sin frameworks que resuelvan automáticamente la API).
 
