@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from typing import Any, Optional
 
 from src.domain.entities import (
@@ -217,6 +218,7 @@ class InscripcionService:
         self._inscripcion_repo = inscripcion_repo
         self._aprendiz_repo = aprendiz_repo
         self._curso_repo = curso_repo
+        self._lock = threading.Lock()
 
     def inscribir(self, aprendiz_id: int, curso_id: int) -> Inscripcion:
         aprendiz = self._aprendiz_repo.obtener_por_id(aprendiz_id)
@@ -231,12 +233,13 @@ class InscripcionService:
         if not curso.activo:
             raise ConflictoNegocioError("El curso está inactivo y no admite inscripciones.")
 
-        activas = self._inscripcion_repo.contar_activas_en_curso(curso_id)
-        if activas >= curso.cupo_maximo:
-            raise ConflictoNegocioError(f"El curso '{curso.nombre}' alcanzó su cupo máximo ({curso.cupo_maximo}).")
+        with self._lock:
+            activas = self._inscripcion_repo.contar_activas_en_curso(curso_id)
+            if activas >= curso.cupo_maximo:
+                raise ConflictoNegocioError(f"El curso '{curso.nombre}' alcanzó su cupo máximo ({curso.cupo_maximo}).")
 
-        inscripcion = Inscripcion(aprendiz_id=aprendiz_id, curso_id=curso_id)
-        return self._inscripcion_repo.crear(inscripcion)
+            inscripcion = Inscripcion(aprendiz_id=aprendiz_id, curso_id=curso_id)
+            return self._inscripcion_repo.crear(inscripcion)
 
     def consultar(self, inscripcion_id: int) -> Inscripcion:
         inscripcion = self._inscripcion_repo.obtener_por_id(inscripcion_id)
@@ -270,6 +273,7 @@ class CalificacionService:
     ) -> None:
         self._calificacion_repo = calificacion_repo
         self._inscripcion_repo = inscripcion_repo
+        self._lock = threading.Lock()
 
     def registrar(
         self,
@@ -287,21 +291,22 @@ class CalificacionService:
                 f"No se pueden registrar notas en una inscripción en estado {inscripcion.estado}."
             )
 
-        existentes = self._calificacion_repo.listar_por_inscripcion(inscripcion_id)
-        acumulado = sum(c.porcentaje for c in existentes)
-        if round(acumulado + float(porcentaje), 2) > 100.0:
-            raise ValidacionError(
-                f"La suma de porcentajes ({acumulado + float(porcentaje):.2f}%) supera el 100%."
-            )
+        with self._lock:
+            existentes = self._calificacion_repo.listar_por_inscripcion(inscripcion_id)
+            acumulado = sum(c.porcentaje for c in existentes)
+            if round(acumulado + float(porcentaje), 2) > 100.0:
+                raise ValidacionError(
+                    f"La suma de porcentajes ({acumulado + float(porcentaje):.2f}%) supera el 100%."
+                )
 
-        calificacion = Calificacion(
-            inscripcion_id=inscripcion_id,
-            actividad=actividad,
-            nota=nota,
-            porcentaje=porcentaje,
-            observacion=observacion,
-        )
-        return self._calificacion_repo.crear(calificacion)
+            calificacion = Calificacion(
+                inscripcion_id=inscripcion_id,
+                actividad=actividad,
+                nota=nota,
+                porcentaje=porcentaje,
+                observacion=observacion,
+            )
+            return self._calificacion_repo.crear(calificacion)
 
     def modificar(
         self,
@@ -310,22 +315,23 @@ class CalificacionService:
         porcentaje: Optional[float] = None,
         observacion: Optional[str] = None,
     ) -> Calificacion:
-        actual = self._calificacion_repo.obtener_por_id(calificacion_id)
-        if actual is None:
-            raise EntidadNoEncontradaError(f"Calificación con id {calificacion_id} no encontrada.")
+        with self._lock:
+            actual = self._calificacion_repo.obtener_por_id(calificacion_id)
+            if actual is None:
+                raise EntidadNoEncontradaError(f"Calificación con id {calificacion_id} no encontrada.")
 
-        if porcentaje is not None:
-            existentes = self._calificacion_repo.listar_por_inscripcion(actual.inscripcion_id)
-            acumulado_otros = sum(c.porcentaje for c in existentes if c.id != calificacion_id)
-            if round(acumulado_otros + float(porcentaje), 2) > 100.0:
-                raise ValidacionError("La suma de porcentajes de la inscripción supera el 100%.")
+            if porcentaje is not None:
+                existentes = self._calificacion_repo.listar_por_inscripcion(actual.inscripcion_id)
+                acumulado_otros = sum(c.porcentaje for c in existentes if c.id != calificacion_id)
+                if round(acumulado_otros + float(porcentaje), 2) > 100.0:
+                    raise ValidacionError("La suma de porcentajes de la inscripción supera el 100%.")
 
-        return self._calificacion_repo.actualizar_nota(
-            calificacion_id=calificacion_id,
-            nota=nota,
-            porcentaje=porcentaje,
-            observacion=observacion,
-        )
+            return self._calificacion_repo.actualizar_nota(
+                calificacion_id=calificacion_id,
+                nota=nota,
+                porcentaje=porcentaje,
+                observacion=observacion,
+            )
 
     def consultar_por_inscripcion(self, inscripcion_id: int) -> list[Calificacion]:
         if self._inscripcion_repo.obtener_por_id(inscripcion_id) is None:
